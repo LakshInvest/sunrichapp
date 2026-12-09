@@ -1,5 +1,6 @@
 import { Milk } from "lucide-react";
 import { useState } from "react";
+import { browserStorageUrl } from "@/integrations/supabase/browser-url";
 
 /**
  * Shows a Command Center image. When the URL is missing or fails to load it
@@ -38,7 +39,7 @@ export function SmartImage({
 
   return (
     <img
-      src={plain ? src : sizedUrl(src, width)}
+      src={plain ? browserStorageUrl(src) : sizedUrl(src, width)}
       alt={alt}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
@@ -51,6 +52,7 @@ export function SmartImage({
 
 /** Supabase public storage URLs can be served resized via the render endpoint. */
 export function sizedUrl(src: string, width?: number): string {
+  src = browserStorageUrl(src);
   if (!width || !src.includes("/storage/v1/object/public/")) return src;
   const url = new URL(src.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/"));
   url.searchParams.set("width", String(width));

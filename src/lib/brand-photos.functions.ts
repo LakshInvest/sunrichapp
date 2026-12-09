@@ -1,12 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { brandVisibility } from "./brand-photos";
+import { browserStorageUrl } from "@/integrations/supabase/browser-url";
 
 export type LoginTexts = Partial<Record<"login_title" | "login_subtitle" | "login_tagline" | "pin_title" | "otp_title" | "otp_subtitle", { en: string | null; hi: string | null; mr: string | null }>>;
 export type BrandPhotos = { login: string | null; launch: string | null; hero: string | null; logo?: string | null; texts?: LoginTexts; visibility?: ReturnType<typeof brandVisibility> };
 const TEXT_KEYS = ["login_title", "login_subtitle", "login_tagline", "pin_title", "otp_title", "otp_subtitle"] as const;
 const txt = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
 
-const url = (v: unknown) => (typeof v === "string" && /^https:\/\//.test(v.trim()) ? v.trim() : null);
+const url = (v: unknown) => (typeof v === "string" && /^https:\/\//.test(v.trim()) ? browserStorageUrl(v.trim()) : null);
 
 /**
  * Public (no sign-in): allowlisted SUNRICH brand images, display flags and login copy only.

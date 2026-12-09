@@ -4,6 +4,8 @@
  * at once, then refresh from the network. Cleared on sign-out.
  * Prices are never trusted from here at checkout (the server quote decides).
  */
+import { browserStorageData } from "@/integrations/supabase/browser-url";
+
 const PREFIX = "sunrich.swr.";
 export const SCREEN_FRESH_MS = 60_000;
 export const SCREEN_CACHE_MS = 10 * 60_000;
@@ -15,7 +17,7 @@ function readEntry<T>(key: string): { v: T; at: number } | null {
   try {
     const raw = localStorage.getItem(PREFIX + key);
     const entry = raw ? JSON.parse(raw) as { v: T; at: number } : null;
-    return entry && Date.now() - entry.at <= SCREEN_CACHE_MS ? entry : null;
+    return entry && Date.now() - entry.at <= SCREEN_CACHE_MS ? browserStorageData(entry) : null;
   } catch { return null; }
 }
 

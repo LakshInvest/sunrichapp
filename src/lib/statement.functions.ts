@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { signedStorageUrl } from "@/integrations/supabase/browser-url";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { STATEMENT_LINK_SECONDS, statementPath } from "@/lib/statement-rules";
@@ -23,5 +24,5 @@ export const uploadStatement = createServerFn({ method: "POST" })
     if (uploadError) { console.error("uploadStatement: customer-docs upload", uploadError); throw new Error(uploadError.message); }
     const { data: signed, error } = await bucket.createSignedUrl(path, STATEMENT_LINK_SECONDS, { download: data.filename });
     if (error || !signed?.signedUrl) { console.error("uploadStatement: createSignedUrl", error); throw new Error(error?.message ?? "Statement link could not be created"); }
-    return { url: signed.signedUrl };
+    return { url: signedStorageUrl(signed.signedUrl) };
   });

@@ -1,4 +1,5 @@
 import { ownCid } from "@/lib/own-customer";
+import { browserStorageUrl, signedStorageUrl } from "@/integrations/supabase/browser-url";
 // ============= Full file contents =============
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -57,7 +58,7 @@ export const getPodUrls = createServerFn({ method: "POST" })
 
     const sign = async (path: string | null): Promise<string | null> => {
       if (!path) return null;
-      if (/^https?:/i.test(path)) return path;
+      if (/^https?:/i.test(path)) return browserStorageUrl(path);
       const parts = storagePathParts(path);
       if (!parts) return null;
       const { data: u, error } = await supabaseAdmin.storage.from(parts.bucket).createSignedUrl(parts.object, 900);
@@ -65,7 +66,7 @@ export const getPodUrls = createServerFn({ method: "POST" })
         console.error("[sunrich] pod signed url failed", error.message);
         return null;
       }
-      return u?.signedUrl ?? null;
+      return u?.signedUrl ? signedStorageUrl(u.signedUrl) : null;
     };
 
     return { photoUrl: await sign(s.photo_url), signatureUrl: await sign(s.signature_url) };

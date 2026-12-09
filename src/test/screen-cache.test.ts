@@ -36,7 +36,7 @@ describe("screen cache", () => {
 });
 describe("image sizes", () => {
   it("requests 400px product and 1080px banner renditions without doubling", () => {
-    const src = "https://example.supabase.co/storage/v1/object/public/products/photo.jpg";
+    const src = "https://api.sunrich.in/storage/v1/object/public/products/photo.jpg";
     expect(new URL(sizedUrl(src, 400)).searchParams.get("width")).toBe("400");
     expect(new URL(sizedUrl(src, 1080)).searchParams.get("width")).toBe("1080");
     expect(sizedUrl("/fallback.webp", 400)).toBe("/fallback.webp");

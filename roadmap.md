@@ -1,3 +1,8 @@
+# Prompt-84
+- [x] Browser client uses api.sunrich.in via a durable Vite alias; cached/RPC media and server-signed storage links normalized, with keys and database unchanged.
+- [x] Removed old browser hostname/config/test literals; kept Android site URL and existing wildcard, documented regeneration and no-new-APK requirement in docs/CUSTOM-SUPABASE-DOMAIN.md. Generated .env remains unused by the owned browser client.
+- [x] All 295 tests pass, preview build OK. Fresh reviewer PIN login → Home verified at 390px; 16 images loaded, realtime host api.sunrich.in, no browser errors or default-domain requests. Legacy launch-cache reload migrated to api.sunrich.in. No sample records created; not published; physical Android not checked.
+
 # Prompt-82
 - [x] Real white AQUA wordmark on login and cold launch at 180px, settings-driven logo preference and regular-logo white filter; image fallback instead of typed branding. Shared Logo and invoice fallback checked in code; About/offline icons preserved.
 - [x] Full count × volume helper shared by Home/category/search cards, product/details/placeholder, cart/review, reorder, quote/free/order lines, invoice/print/share summaries. Read each display path and data reader; catalogue/order/RPC data remains unchanged. Missing details omitted, known jar volume retained; no migrations, settled-record writes, permission/settings changes, or sample orders created.

@@ -6,6 +6,7 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { VitePWA } from "vite-plugin-pwa";
+import { fileURLToPath } from "node:url";
 
 export default defineConfig({
   tanstackStart: {
@@ -20,6 +21,12 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
+    resolve: {
+      alias: [
+        // Owned client survives regeneration of Lovable's integration files/env.
+        { find: "@/integrations/supabase/client", replacement: fileURLToPath(new URL("./src/integrations/supabase/browser-client.ts", import.meta.url)) },
+      ],
+    },
     plugins: [
       // Offline/speed cache. Registered only by src/lib/sw-register.ts (published site only).
       VitePWA({

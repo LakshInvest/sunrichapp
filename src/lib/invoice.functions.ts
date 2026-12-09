@@ -1,4 +1,5 @@
 import { ownCid } from "@/lib/own-customer";
+import { browserStorageData, browserStorageUrl } from "@/integrations/supabase/browser-url";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -64,14 +65,14 @@ export const getInvoiceFirm = createServerFn({ method: "POST" })
       phone: firm.phone,
       upiId: firm.upi_id ?? bank?.upi_id ?? null,
       payeeName: firm.upi_payee_name ?? bank?.account_name ?? firm.legal_name,
-      logoUrl: firm.logo_url,
+      logoUrl: firm.logo_url ? browserStorageUrl(firm.logo_url) : null,
       fssai: firm.fssai_number,
       email: firm.email,
       pan: firm.pan,
       stateLine: firm.state ? `${firm.state}${firm.state_code ? ` (${firm.state_code})` : ""}` : null,
       bank: main ? { name: main.bank_name, accountName: main.account_name, accountNo: main.account_number, ifsc: main.ifsc, branch: main.branch } : null,
-      signatureUrl: firm.signature_url,
+      signatureUrl: firm.signature_url ? browserStorageUrl(firm.signature_url) : null,
       signatoryName: firm.signatory_name,
-      designJson: JSON.stringify(firm.invoice_design ?? {}),
+      designJson: JSON.stringify(browserStorageData(firm.invoice_design ?? {})),
     };
   });

@@ -1,4 +1,5 @@
 import { ownCid } from "@/lib/own-customer";
+import { browserStorageUrl, signedStorageUrl } from "@/integrations/supabase/browser-url";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -56,11 +57,11 @@ export const getFirmPaymentInfo = createServerFn({ method: "POST" })
 
     const signQr = async (path: string | null): Promise<string | null> => {
       if (!path) return null;
-      if (/^https?:/.test(path)) return path;
+      if (/^https?:/.test(path)) return browserStorageUrl(path);
       const [bucket, ...rest] = path.split("/");
       if (!bucket || !rest.length) return null;
       const { data: u } = await supabaseAdmin.storage.from(bucket).createSignedUrl(rest.join("/"), 3600);
-      return u?.signedUrl ?? null;
+      return u?.signedUrl ? signedStorageUrl(u.signedUrl) : null;
     };
 
     for (const o of owned) {
@@ -132,12 +133,12 @@ export const getKhataPayInfo = createServerFn({ method: "GET" })
     const bank = (banks ?? []).sort((a, b) => Number(b.is_default) - Number(a.is_default))[0] ?? null;
     let qrUrl: string | null = null;
     const path = firm?.upi_qr_path ?? null;
-    if (path && /^https?:/.test(path)) qrUrl = path;
+    if (path && /^https?:/.test(path)) qrUrl = browserStorageUrl(path);
     else if (path) {
       const [bucket, ...rest] = path.split("/");
       if (bucket && rest.length) {
         const { data: u } = await supabaseAdmin.storage.from(bucket).createSignedUrl(rest.join("/"), 3600);
-        qrUrl = u?.signedUrl ?? null;
+        qrUrl = u?.signedUrl ? signedStorageUrl(u.signedUrl) : null;
       }
     }
     return {

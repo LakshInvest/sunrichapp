@@ -1,4 +1,5 @@
 import { readSwr, writeSwr } from "@/lib/swr-cache";
+import { browserStorageData } from "@/integrations/supabase/browser-url";
 import { supabase } from "@/integrations/supabase/client";
 
 /**
@@ -351,7 +352,7 @@ export function readCatalogueCache(): CatalogData | null {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as CatalogData;
+    const parsed = browserStorageData(JSON.parse(raw) as CatalogData);
     return parsed && Array.isArray(parsed.products) && Date.now() - parsed.fetchedAt <= 10 * 60_000 ? parsed : null;
   } catch {
     return null;

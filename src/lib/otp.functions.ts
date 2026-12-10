@@ -17,6 +17,8 @@ export type PinLoginResult =
       status: "not_registered" | "device_not_trusted" | "pin_not_set" | "locked_use_otp" | "wrong_pin" | "generic";
       triesLeft?: number;
       lockMinutes?: number;
+      /** This phone was trusted before but removed (Devices screen or the account's phone limit). */
+      deviceRevoked?: boolean;
     };
 
 const mobileSchema = z.string().regex(/^[6-9]\d{9}$/);
@@ -406,6 +408,13 @@ export const pinLogin = createServerFn({ method: "POST" })
         const fails = row.out_user_id ? await countFail(supabaseAdmin, row.out_user_id) : failedProfile ? await countFail(supabaseAdmin, failedProfile.id) : PIN_MAX_TRIES;
         if (fails >= PIN_MAX_TRIES) return { ok: false, status: "locked_use_otp", lockMinutes: PIN_LOCK_MINUTES };
         return { ok: false, status: "wrong_pin", triesLeft: PIN_MAX_TRIES - fails };
+      }
+      if (result === "device_not_trusted") {
+        const owner = profile ?? (await supabaseAdmin.from("user_profiles").select("id").in("mobile", variants(m10)).eq("user_type", "staff").limit(1).maybeSingle()).data;
+        const { data: old } = owner
+          ? await supabaseAdmin.from("user_devices").select("id").eq("user_id", owner.id).eq("device_id", data.deviceId).not("revoked_at", "is", null).limit(1)
+          : { data: [] };
+        return { ok: false, status: "device_not_trusted", deviceRevoked: (old ?? []).length > 0 };
       }
       const known = ["not_registered", "device_not_trusted", "pin_not_set", "locked_use_otp"] as const;
       return { ok: false, status: (known as readonly string[]).includes(result) ? (result as (typeof known)[number]) : "generic" };

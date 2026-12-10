@@ -701,7 +701,7 @@ function Login() {
           setStep("mobile");
         } else if (r.status === "device_not_trusted") {
           console.warn("[sunrich] device_not_trusted", { sent: deviceId, saved: savedDeviceIds() });
-          setNotice(t("auth.pin.deviceNotRecognised"));
+          setNotice(t(r.deviceRevoked ? "auth.pin.deviceRemoved" : "auth.pin.deviceNotRecognised"));
           setMobile(m);
           setForcePin(false);
           setStep("mobile");
@@ -958,7 +958,7 @@ function Login() {
               <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
                 <span aria-hidden>🔒</span> {t("auth.secureNote")}
               </p>
-              <p className="text-center text-xs text-muted-foreground">
+              <p className="whitespace-nowrap text-center text-[clamp(9.5px,2.85vw,12px)] leading-5 tracking-[-0.01em] text-muted-foreground">
                 {t("legal.agreePre")}{" "}
                 <Link to="/terms" className="font-medium text-primary underline underline-offset-2">{t("legal.terms")}</Link>{" "}
                 {t("legal.agreeAnd")}{" "}

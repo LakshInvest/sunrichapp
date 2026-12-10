@@ -244,7 +244,8 @@ export const verifyOtp = createServerFn({ method: "POST" })
       // Try the normal customer email, then an alternate one: a staff user can
       // hold the first as an old identity (seen for a staff+customer number).
       let list: { id: string; email?: string }[] | null = null;
-      for (const email of [`${m10}@app.sunrich.local`, `${m10}.c@app.sunrich.local`]) {
+      // `.c2` exists because deleted accounts can keep holding the first two emails.
+      for (const email of [`${m10}@app.sunrich.local`, `${m10}.c@app.sunrich.local`, `${m10}.c2@app.sunrich.local`]) {
         // No `phone` on the auth user: a staff account may already hold it.
         const { data: created, error: createErr } = await supabaseAdmin.auth.admin.createUser({
           email,
@@ -261,7 +262,13 @@ export const verifyOtp = createServerFn({ method: "POST" })
           return { ok: false, code: "generic" };
         }
         // Email taken: reuse that auth user only when it is a customer.
-        if (!list) list = (await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 })).data?.users ?? [];
+        if (!list) {
+          // Listing fails (500) when deleted accounts left broken auth rows;
+          // then the taken email is treated as another identity's.
+          const res = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+          if (res.error) console.warn("auth user list failed; trying next email", res.error.message);
+          list = res.data?.users ?? [];
+        }
         const existing = list.find((x) => x.email?.toLowerCase() === email);
         if (!existing) {
           console.warn("customer email held by another identity", email);

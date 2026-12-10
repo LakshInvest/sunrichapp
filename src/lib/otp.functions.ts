@@ -261,6 +261,14 @@ export const verifyOtp = createServerFn({ method: "POST" })
           console.error("auth user create failed", createErr?.message);
           return { ok: false, code: "generic" };
         }
+        // Email taken: a parallel verify for this number may have just created
+        // the account, so reuse it instead of making a second one.
+        const raced = await customerProfile(supabaseAdmin, m10);
+        if (raced) {
+          if (!raced.is_active) return { ok: false, code: "blocked" };
+          uid = raced.id;
+          break;
+        }
         // Email taken: reuse that auth user only when it is a customer.
         if (!list) {
           // Listing fails (500) when deleted accounts left broken auth rows;
